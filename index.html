@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>个人信息登记 | 在线简历表单</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fdf8f4;
+            padding: 40px 20px;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        /* 外层容器 - 延续原有精致风格 */
+        .resume-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            border: 3px solid #4a4a4a;
+            border-radius: 20px;
+            padding: 28px 32px 36px 32px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        caption {
+            font-size: 28px;
+            font-weight: 700;
+            color: #4a3b2f;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        /* 关键改动：使用flex布局让表格和照片分开，彻底解决重叠 */
+        .form-with-photo {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        /* 表格区域自适应 */
+        .form-table-wrapper {
+            flex: 1;
+            overflow-x: auto;
+        }
+
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            min-width: 500px;
+        }
+
+        .form-table th,
+        .form-table td {
+            border: 1px solid #e2dbd1;
+            padding: 12px 14px;
+            vertical-align: middle;
+            font-size: 14px;
+            color: #2c2c2c;
+        }
+
+        /* 温柔渐变表头 */
+        .form-table th {
+            background: linear-gradient(135deg, #f8f1e9, #f0e6dc);
+            color: #5a4a3f;
+            font-weight: 600;
+            width: 100px;
+            letter-spacing: 0.3px;
+        }
+
+        /* 右侧照片卡片 - 独立区域，完全不参与表格流 */
+        .photo-card {
+            width: 150px;
+            flex-shrink: 0;
+            background: #fefaf6;
+            border-radius: 20px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid #e2dbd1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            background: #f3ede7;
+            border-radius: 16px;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed #c6b59e;
+            color: #9c7e64;
+        }
+
+        .photo-placeholder span:first-child {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        .photo-note {
+            font-size: 11px;
+            margin-top: 8px;
+            color: #8f735b;
+        }
+
+        .photo-card h4 {
+            font-size: 14px;
+            margin: 12px 0 4px;
+            color: #5a4a3f;
+            font-weight: 500;
+        }
+
+        /* 表单控件样式 */
+        input, select, textarea {
+            font-family: inherit;
+            font-size: 13px;
+            border: 1px solid #d9cec0;
+            border-radius: 10px;
+            padding: 7px 10px;
+            background: #fffefc;
+            transition: 0.2s;
+            width: 100%;
+            max-width: 220px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #b78f6e;
+            box-shadow: 0 0 0 3px rgba(183, 143, 110, 0.2);
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .radio-group label, .checkbox-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #2e2e2e;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #b78f6e;
+            margin: 0;
+        }
+
+        textarea {
+            width: 100%;
+            max-width: 450px;
+            min-height: 65px;
+            resize: vertical;
+        }
+
+        .btn-group {
+            text-align: center;
+            margin-top: 28px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn-submit, .btn-reset {
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #ece2d8;
+            color: #4f3e30;
+            border: 1px solid #d6c8bb;
+        }
+
+        .btn-submit {
+            background: #4a4a4a;
+            color: white;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:hover {
+            background: #2f2f2f;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset:hover {
+            background: #e2d4c8;
+            transform: translateY(-1px);
+        }
+
+        .form-table tr:hover td {
+            background-color: #fefaf5;
+        }
+
+        .email-domain {
+            font-size: 11px;
+            color: #7d6b58;
+            margin-left: 5px;
+        }
+
+        /* 响应式：小屏幕时照片移到表格上方 */
+        @media (max-width: 750px) {
+            .form-with-photo {
+                flex-direction: column;
+                align-items: center;
+            }
+            .photo-card {
+                width: 140px;
+                margin-bottom: 16px;
+            }
+            .form-table-wrapper {
+                width: 100%;
+            }
+            .resume-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="resume-container">
+    <caption>📄 个人信息登记 · 在线简历</caption>
+    <form action="#" method="post" onsubmit="alert('✓ 信息已提交（演示模式）'); return false;">
+        <!-- 使用flex布局：表格 + 独立照片卡片，彻底杜绝重叠 -->
+        <div class="form-with-photo">
+            <!-- 左侧/主区域：表格 -->
+            <div class="form-table-wrapper">
+                <table class="form-table">
+                    <!-- 第一行：姓名 + 性别(单选) + 年龄 -->
+                    <tr>
+                        <th>👤 姓名</th>
+                        <td><input type="text" name="fullname" value="盖烜平" placeholder="请输入姓名"></td>
+                        <th>⚥ 性别</th>
+                        <td>
+                            <div class="radio-group">
+                                <label><input type="radio" name="gender" value="女" checked> 女</label>
+                                <label><input type="radio" name="gender" value="男"> 男</label>
+                                <label><input type="radio" name="gender" value="保密"> 保密</label>
+                            </div>
+                        </td>
+                        <th>🎂 年龄</th>
+                        <td><input type="number" name="age" value="20" min="1" max="120" style="width: 85px;"></td>
+                    </tr>
+                    <!-- 第二行：籍贯 + 联系电话 + 电子邮箱 -->
+                    <tr>
+                        <th>🌍 籍贯</th>
+                        <td><input type="text" name="hometown" value="中国"></td>
+                        <th>📞 联系电话</th>
+                        <td><input type="tel" name="phone" value="010-1234-5678"></td>
+                        <th>📧 电子邮箱</th>
+                        <td><input type="email" name="email" value="123456789@163.com" style="width: 180px;"></td>
+                    </tr>
+                    <!-- 第三行：学历(下拉) + 健康状况(单选) + 婚姻状况(单选) -->
+                    <tr>
+                        <th>🎓 学历</th>
+                        <td>
+                            <select name="education">
+                                <option value="本科" selected>本科</option>
+                                <option value="硕士">硕士</option>
+                                <option value="博士">博士</option>
+                                <option value="专科">专科</option>
+                            </select>
+                        </td>
+                        <th>❤️ 健康状况</th>
+                        <td>
+                            <div class="radio-group">
+                                <label><input type="radio" name="health" value="良好" checked> 良好</label>
+                                <label><input type="radio" name="health" value="一般"> 一般</label>
+                            </div>
+                        </td>
+                        <th>💍 婚姻状况</th>
+                        <td>
+                            <div class="radio-group">
+                                <label><input type="radio" name="marriage" value="未婚" checked> 未婚</label>
+                                <label><input type="radio" name="marriage" value="已婚"> 已婚</label>
+                                <label><input type="radio" name="marriage" value="其他"> 其他</label>
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- 第四行：求职意向 + 专业 + 毕业院校 -->
+                    <tr>
+                        <th>💼 求职意向</th>
+                        <td><input type="text" name="job_intention" value="软件工程师 / 前端开发"></td>
+                        <th>📚 专业</th>
+                        <td><input type="text" name="major" value="计算机科学与技术"></td>
+                        <th>🏫 毕业院校</th>
+                        <td><input type="text" name="university" value="烟台理工学院"></td>
+                    </tr>
+                    <!-- 第五行：技能证书 (复选框) -->
+                    <tr>
+                        <th>📜 技能证书</th>
+                        <td colspan="5">
+                            <div class="checkbox-group" style="gap: 16px; flex-wrap: wrap;">
+                                <label><input type="checkbox" name="cert" value="初级" checked> 初级工程师</label>
+                                <label><input type="checkbox" name="cert" value="CET-4"> 大学英语四级</label>
+                                <label><input type="checkbox" name="cert" value="网页设计师"> 网页设计师</label>
+                                <label><input type="checkbox" name="cert" value="其他"> 其他:</label>
+                                <input type="text" name="other_cert" placeholder="补充证书" style="width: 130px;">
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- 第六行：个人特长与爱好 -->
+                    <tr>
+                        <th>🎨 个人特长与爱好</th>
+                        <td colspan="5"><input type="text" name="hobby" value="摄影、旅行、团队协作" style="max-width: 400px; width: 90%;"></td>
+                    </tr>
+                    <!-- 第七行：项目经历 -->
+                    <tr>
+                        <th>🚀 项目经历</th>
+                        <td colspan="5">
+                            <textarea name="project_exp">极参与公益活动和社会实践，校园公益项目负责人，开发个人博客系统，参与开源社区贡献。</textarea>
+                            <div class="photo-note" style="margin-top: 4px;">* 简述主要项目/实践</div>
+                        </td>
+                    </tr>
+                    <!-- 第八行：自我评价 -->
+                    <tr>
+                        <th>✨ 自我评价</th>
+                        <td colspan="5">
+                            <textarea name="self_eval" rows="2">本人性格开朗乐观，擅长团队协作与沟通。对待工作认真严谨，具备扎实的计算机专业基础，热爱前端开发与技术创新。</textarea>
+                        </td>
+                    </tr>
+                    <!-- 第九行：附件 -->
+                    <tr>
+                        <th>📎 简历附件</th>
+                        <td colspan="5">
+                            <input type="file" name="resume_file" accept=".pdf,.docx" style="border: none; padding: 4px 0;">
+                            <span class="email-domain">支持PDF/Word</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 右侧独立照片卡片 - 永远不会和表格文字重叠 -->
+            <div class="photo-card">
+                <div class="photo-placeholder">
+                    <span>📸</span>
+                    <span style="font-size: 13px; font-weight: 500;">证件照</span>
+                    <input type="file" name="resume_file" accept=".jpg,.png">
+                </div>
+                <h4>近期免冠</h4>
+                <div class="photo-note">* 一寸彩色照片</div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn-submit">✓ 提交登记信息</button>
+            <button type="reset" class="btn-reset">⟳ 重置表单</button>
+        </div>
+        <div style="text-align: center; margin-top: 18px; font-size: 12px; color: #9b7c63;">
+            * 完整个人信息登记 | 表单包含所有必要字段
+        </div>
+    </form>
+</div>
+</body>
+</html>
